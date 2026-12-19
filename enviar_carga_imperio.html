@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Panel de Cargas</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0a0a0a;
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: #fff;
+    }
+    .panel-box {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(135deg, #1f1808, #0a0a0a);
+      border: 1px solid rgba(212,175,55,0.35);
+      border-radius: 20px;
+      padding: 32px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .gold {
+      background: linear-gradient(180deg, #FFF1A8 0%, #E6C65A 35%, #C9A227 65%, #F2D675 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+    }
+    .logo-text { text-align: center; font-size: 1.5rem; font-weight: 900; letter-spacing: 2px; }
+    .titulo {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.45);
+      letter-spacing: 3px;
+      text-align: center;
+    }
+    label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.55);
+      letter-spacing: 2px;
+      display: block;
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      background: #fff;
+      border: 2px solid transparent;
+      border-radius: 10px;
+      padding: 14px 16px;
+      color: #111;
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      outline: none;
+    }
+    input:focus { border-color: #D4AF37; }
+    .btn {
+      width: 100%;
+      background: linear-gradient(180deg, #F2D675 0%, #C9A227 100%);
+      color: #1a1200;
+      border: none;
+      border-radius: 50px;
+      padding: 16px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .error-msg { font-size: 0.7rem; color: #ff6b6b; text-align: center; font-weight: 600; word-break: break-word; }
+    .success-msg {
+      font-size: 0.75rem;
+      color: #2ecc71;
+      text-align: center;
+      font-weight: 700;
+      padding: 12px;
+      background: rgba(46,204,113,0.1);
+      border-radius: 10px;
+      border: 1px solid rgba(46,204,113,0.25);
+    }
+    .total-box {
+      background: rgba(212,175,55,0.08);
+      border: 1px solid rgba(212,175,55,0.25);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .total-label { font-size: 0.55rem; font-weight: 700; color: rgba(255,255,255,0.5); letter-spacing: 2px; }
+    .total-valor { font-size: 1.6rem; font-weight: 900; color: #fff; margin-top: 2px; }
+    .historial-titulo { font-size: 0.6rem; font-weight: 700; color: rgba(255,255,255,0.35); letter-spacing: 3px; text-align: center; }
+    .historial-lista { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; }
+    .historial-item {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+    }
+    .historial-monto { font-weight: 800; color: #E6C65A; }
+    .historial-hora { color: rgba(255,255,255,0.4); font-size: 0.6rem; }
+    .datetime { font-size: 0.6rem; color: rgba(255,255,255,0.3); text-align: center; letter-spacing: 1px; }
+  </style>
+</head>
+<body>
+
+<div class="panel-box">
+  <div class="logo-text gold">IMPERIO VIP</div>
+  <div class="titulo">REGISTRAR CARGA</div>
+
+  <div>
+    <label for="input-monto">MONTO (ARS)</label>
+    <input type="number" id="input-monto" inputmode="numeric" min="0" autocomplete="off" />
+  </div>
+  <div>
+    <label for="input-telefono">TELÉFONO DEL CLIENTE (OPCIONAL)</label>
+    <input type="tel" id="input-telefono" inputmode="tel" autocomplete="off" />
+  </div>
+
+  <div id="msg-resultado"></div>
+
+  <button class="btn" id="btn-enviar" onclick="enviarCarga()">ENVIAR CARGA</button>
+
+  <div class="total-box">
+    <div class="total-label">TOTAL DEL DÍA</div>
+    <div class="total-valor" id="total-dia">$0</div>
+  </div>
+
+  <div class="historial-titulo">HISTORIAL DE HOY</div>
+  <div class="historial-lista" id="historial-lista"></div>
+
+  <div class="datetime" id="datetime"></div>
+</div>
+
+<script>
+var PIXEL_ID = '1607427807603675';
+var TOKEN = 'EAATZBkNXAiDkBTcugp5UWgkWXbdAlfgPKRh9dggogtV1lVJMF1yKs5REsOwlbOrxZAmvNxNZCbdvb4UYPDnoevegoD7JwBi4ky4fskSZCZAZCX8TSa5PxTuKYSwNoxhlp6ZC2XC5znJRCf1jWeap8bfGFz8eGEqxkuZC9DQDr9YfZA8awzUfdMZABZALC6N3FU1ZAzgyuAZDZD';
+
+function fechaHoy() {
+  var d = new Date();
+  return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate();
+}
+
+function getHistorial() {
+  try {
+    var data = JSON.parse(localStorage.getItem('historial_imperio') || '{}');
+    if (data.fecha !== fechaHoy()) return { fecha: fechaHoy(), items: [], total: 0 };
+    return data;
+  } catch(e) { return { fecha: fechaHoy(), items: [], total: 0 }; }
+}
+function saveHistorial(h) {
+  try { localStorage.setItem('historial_imperio', JSON.stringify(h)); } catch(e) {}
+}
+
+function actualizarReloj() {
+  var d = new Date();
+  var dias = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  var meses = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  document.getElementById('datetime').textContent = dias[d.getDay()] + ' ' + d.getDate() + ' ' + meses[d.getMonth()] + ' · '
+    + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') + ':' + String(d.getSeconds()).padStart(2,'0');
+}
+
+function renderHistorial() {
+  var h = getHistorial();
+  var lista = document.getElementById('historial-lista');
+  lista.innerHTML = '';
+  if (h.items.length === 0) {
+    lista.innerHTML = '<div style="text-align:center;color:rgba(255,255,255,0.3);font-size:0.65rem;padding:10px;">Sin cargas hoy</div>';
+  } else {
+    h.items.slice().reverse().forEach(function(item) {
+      var div = document.createElement('div');
+      div.className = 'historial-item';
+      div.innerHTML = '<span class="historial-monto">$' + Number(item.monto).toLocaleString('es-AR') + '</span>'
+        + '<span class="historial-hora">' + item.hora + '</span>';
+      lista.appendChild(div);
+    });
+  }
+  document.getElementById('total-dia').textContent = '$' + Number(h.total).toLocaleString('es-AR');
+}
+
+async function sha256(str) {
+  var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(function(b){ return b.toString(16).padStart(2,'0'); }).join('');
+}
+
+async function enviarCarga() {
+  var montoEl = document.getElementById('input-monto');
+  var telEl = document.getElementById('input-telefono');
+  var msgEl = document.getElementById('msg-resultado');
+  var btnEl = document.getElementById('btn-enviar');
+  var monto = parseFloat(montoEl.value);
+
+  if (!monto || monto <= 0) {
+    msgEl.innerHTML = '<div class="error-msg">Ingresá un monto válido.</div>';
+    return;
+  }
+
+  btnEl.disabled = true;
+  btnEl.textContent = 'ENVIANDO...';
+  msgEl.innerHTML = '';
+
+  // Teléfono: solo dígitos, sin 0 inicial, con 549 adelante, hasheado SHA256
+  var tel = telEl.value.replace(/\D/g, '');
+  var userData = {};
+  if (tel.length >= 8) {
+    tel = tel.replace(/^549/, '').replace(/^54/, '').replace(/^0+/, '');
+    userData.ph = [await sha256('549' + tel)];
+  }
+
+  var eventTime = Math.floor(Date.now() / 1000);
+  var payload = {
+    data: [{
+      event_name: 'Lead',
+      event_time: eventTime,
+      event_id: 'carga_' + eventTime + '_' + Math.random().toString(36).substr(2, 6),
+      action_source: 'website',
+      user_data: userData,
+      custom_data: { value: monto, currency: 'ARS' }
+    }]
+  };
+
+  try {
+    var resp = await fetch('https://graph.facebook.com/v18.0/' + PIXEL_ID + '/events?access_token=' + TOKEN, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    var data = await resp.json();
+    if (data.events_received && data.events_received > 0) {
+      msgEl.innerHTML = '<div class="success-msg">✓ Carga de $' + Number(monto).toLocaleString('es-AR') + ' enviada</div>';
+      var h = getHistorial();
+      var d = new Date();
+      h.items.push({ monto: monto, hora: String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') });
+      h.total = (h.total || 0) + monto;
+      saveHistorial(h);
+      renderHistorial();
+      montoEl.value = '';
+      telEl.value = '';
+    } else {
+      msgEl.innerHTML = '<div class="error-msg">Error al enviar: ' + JSON.stringify(data) + '</div>';
+    }
+  } catch(e) {
+    msgEl.innerHTML = '<div class="error-msg">Error de conexión. Probá desde Chrome sin bloqueadores.</div>';
+  }
+
+  btnEl.disabled = false;
+  btnEl.textContent = 'ENVIAR CARGA';
+}
+
+renderHistorial();
+actualizarReloj();
+setInterval(actualizarReloj, 1000);
+</script>
+</body>
+</html>
